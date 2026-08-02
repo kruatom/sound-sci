@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เสียงมหัศจรรย์ (Magical Sounds)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            text-align: center;
+            color: #333;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .game-container {
+            display: none;
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px;
+        }
+
+        .image-container img {
+            width: 100px;
+            height: 100px;
+            margin: 0 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .image-container img:hover {
+            border-color: #2980b9;
+        }
+
+        .score {
+            font-size: 24px;
+            margin: 10px;
+        }
+
+        .rewards {
+            display: none;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>เสียงมหัศจรรย์</h1>
+    <div id="main-menu">
+        <button onclick="startGame()">เริ่มเล่น</button>
+    </div>
+    <div class="game-container" id="game-container">
+        <div class="score">คะแนน: <span id="score">0</span></div>
+        <div class="image-container" id="image-container"></div>
+        <audio id="sound" preload="auto"></audio>
+        <button onclick="nextLevel()">ถัดไป</button>
+        <div class="rewards" id="rewards"></div>
+    </div>
+
+    <script>
+        // โครงสร้างข้อมูลเสียงและภาพ
+        const levels = [
+            { 
+                title: "เสียงสัตว์", 
+                items: [
+                    { sound: "bird.mp3", image: "bird.png", name: "นก" },
+                    { sound: "dog.mp3", image: "dog.png", name: "สุนัข" },
+                    { sound: "cat.mp3", image: "cat.png", name: "แมว" }
+                ]
+            },
+            { 
+                title: "เสียงเครื่องดนตรี", 
+                items: [
+                    { sound: "guitar.mp3", image: "guitar.png", name: "กีตาร์" },
+                    { sound: "drums.mp3", image: "drums.png", name: "กลอง" },
+                    { sound: "violin.mp3", image: "violin.png", name: "ไวโอลิน" }
+                ]
+            },
+            { 
+                title: "เสียงในธรรมชาติ", 
+                items: [
+                    { sound: "rain.mp3", image: "rain.png", name: "เสียงฝน" },
+                    { sound: "wind.mp3", image: "wind.png", name: "เสียงลม" },
+                    { sound: "waves.mp3", image: "waves.png", name: "เสียงคลื่น" }
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        let score = 0;
+
+        // ฟังก์ชันเริ่มเกม
+        function startGame() {
+            score = 0;
+            currentLevel = 0; 
+            document.getElementById("score").innerText = score;
+            document.getElementById("main-menu").style.display = "none";
+            document.getElementById("game-container").style.display = "block";
+            loadLevel();
+        }
+
+        // ฟังก์ชันโหลดเลเวล
+        function loadLevel() {
+            if (currentLevel < levels.length) {
+                const level = levels[currentLevel];
+                document.getElementById("image-container").innerHTML = '';
+                const soundIndex = Math.floor(Math.random() * level.items.length);
+                const soundItem = level.items[soundIndex];
+                
+                document.getElementById("sound").src = soundItem.sound; // โหลดเสียง
+                document.getElementById("sound").play(); // เล่นเสียง
+
+                level.items.forEach(item => {
+                    const img = document.createElement("img");
+                    img.src = item.image;
+                    img.alt = item.name;
+                    img.onclick = () => checkAnswer(item.name === soundItem.name);
+                    document.getElementById("image-container").appendChild(img);
+                });
+            } else {
+                showRewards();
+            }
+        }
+
+        // ฟังก์ชันตรวจสอบคำตอบ
+        function checkAnswer(isCorrect) {
+            if (isCorrect) {
+                score += 10; // เพิ่มคะแนน
+                document.getElementById("score").innerText = score;
+                currentLevel++;
+                loadLevel();
+            } else {
+                alert("คำตอบผิด! ลองใหม่อีกครั้ง.");
+            }
+        }
+
+        // ฟังก์ชันไปที่เลเวลถัดไป
+        function nextLevel() {
+            currentLevel++;
+            loadLevel();
+        }
+
+        // ฟังก์ชันแสดงรางวัลเมื่อจบเกม
+        function showRewards() {
+            document.getElementById("game-container").style.display = "none";
+            const rewardsDiv = document.getElementById("rewards");
+            rewardsDiv.innerHTML = `คุณได้คะแนนทั้งหมด: ${score}`;
+            rewardsDiv.style.display = "block";
+        }
+    </script>
+</body>
+
+</html>
